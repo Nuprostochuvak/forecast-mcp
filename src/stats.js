@@ -12,7 +12,7 @@ export const std = (a) => Math.sqrt(variance(a));
 
 export function quantile(a, q) {
   if (!a.length) return NaN;
-  const s = [...a].sort((x, y) => x - y);
+  const s = Float64Array.from(a).sort(); // typed sort: numeric and much faster
   const pos = (s.length - 1) * q;
   const lo = Math.floor(pos), hi = Math.ceil(pos);
   return s[lo] + (s[hi] - s[lo]) * (pos - lo);

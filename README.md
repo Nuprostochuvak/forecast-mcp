@@ -19,9 +19,10 @@ it computed, not numbers it guessed.
 
 **Public benchmark.** On the [Numenta Anomaly Benchmark](https://github.com/numenta/NAB)
 (58 labelled real-world and artificial series, real-time rules, NAB's own scorer) the streaming
-detector scores **46.8** (standard profile): level with Twitter ADVec (47.1), above Windowed
-Gaussian (39.6) and Etsy Skyline (35.7), behind learning-based leaders such as Numenta HTM (70.5).
-Details, the full table and what was tuned: [docs/nab.md](docs/nab.md).
+detector scores **57.0** (standard profile): above Random Cut Forest (51.7), Twitter ADVec (47.1)
+and Windowed Gaussian (39.6), just below earthgecko Skyline (58.2), behind learning-based leaders
+such as Numenta HTM (70.5). Its one tuned setting was chosen on half of the files and checked on the
+other half. Details, the full table and the split: [docs/nab.md](docs/nab.md).
 
 **Synthetic data with known answers.** On synthetic data with known structure and injected anomalies ([full evaluation](docs/eval.md)):
 
