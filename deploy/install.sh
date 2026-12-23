@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Install or update forecast-mcp on a Debian/Ubuntu server, sandboxed, with a daily EIA job.
+# Install or update forecast-mcp on a Linux server (Debian/Ubuntu or RHEL/Rocky/Alma/CentOS/Fedora), sandboxed, with a daily EIA job.
 #   curl -fsSLO https://raw.githubusercontent.com/Nuprostochuvak/forecast-mcp/main/deploy/install.sh
 #   less install.sh        # read it first
 #   sudo bash install.sh
@@ -14,15 +14,27 @@ ENVF=/etc/forecast-mcp.env
 say() { printf '\n== %s\n' "$*"; }
 
 [ "$(id -u)" -eq 0 ] || { echo "run with sudo"; exit 1; }
-command -v apt-get >/dev/null || { echo "this script expects Debian/Ubuntu (apt-get)"; exit 1; }
 
 say "packages"
-need=(); for p in git curl ca-certificates xz-utils; do dpkg -s "$p" >/dev/null 2>&1 || need+=("$p"); done
-if [ ${#need[@]} -gt 0 ]; then apt-get update -qq && DEBIAN_FRONTEND=noninteractive apt-get install -y -qq "${need[@]}"; fi
+if command -v apt-get >/dev/null; then
+  need=(); for p in git curl ca-certificates xz-utils tar; do dpkg -s "$p" >/dev/null 2>&1 || need+=("$p"); done
+  if [ ${#need[@]} -gt 0 ]; then apt-get update -qq && DEBIAN_FRONTEND=noninteractive apt-get install -y -qq "${need[@]}"; fi
+elif command -v dnf >/dev/null || command -v yum >/dev/null; then
+  PM=$(command -v dnf || command -v yum)
+  need=(); for p in git curl ca-certificates xz tar; do rpm -q "$p" >/dev/null 2>&1 || need+=("$p"); done
+  if [ ${#need[@]} -gt 0 ]; then "$PM" install -y -q "${need[@]}"; fi
+else
+  echo "unsupported system: needs apt-get, dnf or yum"; exit 1
+fi
+NOLOGIN=$(command -v nologin || echo /sbin/nologin)
 
 say "node.js"
 NODE=$(command -v node || true)
 if [ -z "$NODE" ] || [ "$("$NODE" -p 'process.versions.node.split(".")[0]')" -lt 18 ]; then
+  glibc=$(getconf GNU_LIBC_VERSION 2>/dev/null | awk '{print $2}')
+  if [ -n "$glibc" ] && [ "$(printf '%s\n2.28\n' "$glibc" | sort -V | head -1)" != 2.28 ]; then
+    echo "glibc $glibc is too old for Node.js 22 (needs 2.28+, e.g. RHEL/Rocky/Alma 8+). OS: $(. /etc/os-release; echo "$PRETTY_NAME")"; exit 1
+  fi
   case "$(uname -m)" in x86_64) ARCH=x64;; aarch64) ARCH=arm64;; *) echo "unsupported CPU $(uname -m)"; exit 1;; esac
   tmp=$(mktemp -d); trap 'rm -rf "$tmp"' EXIT
   base=https://nodejs.org/dist/latest-v22.x
@@ -38,7 +50,7 @@ fi
 echo "using $NODE $("$NODE" -v)"
 
 say "user"
-id forecast >/dev/null 2>&1 || useradd --system --home-dir /var/lib/forecast-mcp --no-create-home --shell /usr/sbin/nologin forecast
+id forecast >/dev/null 2>&1 || useradd --system --home-dir /var/lib/forecast-mcp --no-create-home --shell "$NOLOGIN" forecast
 # the admin who ran sudo may use the MCP server over ssh, so they read the key file via the group
 if [ -n "${SUDO_USER:-}" ] && [ "$SUDO_USER" != root ]; then usermod -aG forecast "$SUDO_USER"; fi
 
@@ -67,6 +79,9 @@ set -a; . $ENVF; set +a
 exec $NODE $APP/bin/forecast-mcp.js
 EOS
 chmod 755 /usr/local/bin/forecast-mcp
+
+# SELinux (RHEL family): give files placed under /opt their default labels
+if command -v restorecon >/dev/null; then restorecon -RF /opt/forecast-mcp /opt/node-v22* "$ENVF" /usr/local/bin/forecast-mcp /usr/local/bin/node 2>/dev/null || true; fi
 
 say "systemd"
 sed "s#@NODE@#$NODE#" "$APP/deploy/forecast-eia.service" > /etc/systemd/system/forecast-eia.service
