@@ -54,7 +54,9 @@ next to EIA's own day-ahead forecast for the same hours. Two models compete per 
 sees only past demand, and `weather_regression` (`src/weather-model.js`): a year of hourly demand
 explained by an hour-of-week profile, heating and cooling degrees from hourly temperature (Open-Meteo,
 no key, weighted over the region's big cities) and U.S. holidays, fitted by ridge least squares with
-an AR(1) correction. Its coefficients read as "MW per degree of heating/cooling". The model with the
+anchored to the same hour one day earlier. On a held-out fortnight of real data its day-ahead error
+was 2.9% against 4.3% for "same hour yesterday" ([docs/eia-eval.md](docs/eia-eval.md); observed
+temperatures, so the live score is the one to quote). The model with the
 lower day-ahead error over the last 14 days is published; both are scored live. Output:
 `index.html`, an SVG chart and a markdown report per region.
 

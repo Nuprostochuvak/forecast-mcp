@@ -66,7 +66,7 @@ export async function runRegion(region, now = Date.now(), fetchImpl = fetch) {
     const bt = backtestWeather(full.t, full.y, temps, { tz, days: 14, h: 24 });
     const wm = fitWeatherModel(full.t, full.y, temps, { tz });
     const fw = wm.predict(futureTs);
-    if (fw.every(Number.isFinite)) weather = { mape14: bt.mape, q80: bt.q80, q95: bt.q95, f: fw, coef: wm.coef, phi: wm.phi };
+    if (fw.every(Number.isFinite)) weather = { mape14: bt.mape, q80: bt.q80, q95: bt.q95, f: fw, coef: wm.coef, phi: wm.phi, perDeg: wm.sensitivity(futureTs.slice(0, 24)) };
   } catch (e) { console.error(`${region}: weather model skipped: ${e.message}`); }
 
   const useWeather = weather && base.mape14 != null && weather.mape14 < base.mape14;
@@ -125,7 +125,7 @@ export async function runRegion(region, now = Date.now(), fetchImpl = fetch) {
     season: result.forecast.season_length, backtest_smape: result.forecast.accuracy?.smape,
     peak: peak && { time: peak.time, mwh: peak.forecast },
     backtest14: { history_only: base.mape14, with_temperature: weather?.mape14 ?? null, published: useWeather ? 'with_temperature' : 'history_only' },
-    temperature_response: weather ? { mw_per_degC_heating: Math.round(weather.coef.heating), mw_per_degC_cooling: Math.round(weather.coef.cooling) } : null,
+    mw_per_degC_warmer: weather?.perDeg != null ? Math.round(weather.perDeg) : null,
     live: { n: scored.length, mape: avg('mape'), mape_base: avg('mape_base'), mape_weather: avg('mape_weather'), mape_same_hours: avg('mape_same_hours'), eia_mape: avg('eia_mape'), coverage95: avg('coverage95') },
     anomalies_7d: recentAnoms.length,
   };
