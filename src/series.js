@@ -98,9 +98,11 @@ function interpolate(raw) {
 }
 
 /** Choose the season length: from the time unit's natural cycles, confirmed by autocorrelation. */
-function seasonInfo(y, unit) {
+function seasonInfo(y, unit, step) {
   const cands = new Set(UNITS.find((u) => u.name === unit)?.seasons || []);
-  for (const m of [4, 7, 12, 24, 52, 96, 168, 288]) cands.add(m);
+  // a day in steps, for any sub-daily spacing (30 min -> 48), from the actual step
+  if (step && step < 86400e3 && Number.isInteger(86400e3 / step)) cands.add(86400e3 / step);
+  for (const m of [4, 7, 12, 24, 48, 52, 96, 168, 288]) cands.add(m);
   let best = { m: 1, acf: 0 };
   for (const m of cands) {
     if (m < 2 || y.length < 3 * m) continue;
@@ -122,11 +124,11 @@ function seasonInfo(y, unit) {
   return { m: m1, base: null };
 }
 
-export const detectSeason = (y, unit) => seasonInfo(y, unit).m;
+export const detectSeason = (y, unit, step) => seasonInfo(y, unit, step).m;
 
 /** All cycles found: the base one and, if present, the longer one it repeats inside. */
-export function detectSeasons(y, unit) {
-  const { m, base } = seasonInfo(y, unit);
+export function detectSeasons(y, unit, step) {
+  const { m, base } = seasonInfo(y, unit, step);
   return base ? [base, m] : [m];
 }
 

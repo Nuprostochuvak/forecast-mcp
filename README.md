@@ -8,7 +8,8 @@ it computed, not numbers it guessed.
 - **Picks the model itself** by rolling-origin backtest and tells you how much better it is than
   the "same time last cycle" baseline, so you know how far to trust it.
 - **Finds the cycles**: daily, weekly (hour-of-week), monthly, from the data.
-- **Flags anomalies**: spikes, dips, outages, with expected value and a robust z-score.
+- **Flags anomalies**: spikes, dips, outages, with expected value and a robust z-score, in batch
+  or **streaming** mode (`src/stream.js`, causal: each score uses only past data).
 - **Reads from CSV or ClickHouse** (read-only queries over the HTTP interface).
 - **Zero dependencies.** Node 18+.
 
@@ -16,7 +17,13 @@ it computed, not numbers it guessed.
 
 ## Accuracy, measured
 
-On synthetic data with known structure and injected anomalies ([full evaluation](docs/eval.md)):
+**Public benchmark.** On the [Numenta Anomaly Benchmark](https://github.com/numenta/NAB)
+(58 labelled real-world and artificial series, real-time rules, NAB's own scorer) the streaming
+detector scores **46.8** (standard profile): level with Twitter ADVec (47.1), above Windowed
+Gaussian (39.6) and Etsy Skyline (35.7), behind learning-based leaders such as Numenta HTM (70.5).
+Details, the full table and what was tuned: [docs/nab.md](docs/nab.md).
+
+**Synthetic data with known answers.** On synthetic data with known structure and injected anomalies ([full evaluation](docs/eval.md)):
 
 | | hourly load (10 weeks) | daily orders (2 years) |
 |---|---|---|
@@ -94,6 +101,7 @@ baseline around itself.
 npm test          # node:test, no installs
 npm run data      # regenerate synthetic datasets (seeded)
 npm run eval      # rerun the evaluation -> docs/eval-results.json
+node scripts/nab.js NAB   # Numenta Anomaly Benchmark run, see docs/nab.md
 ```
 
 ## License

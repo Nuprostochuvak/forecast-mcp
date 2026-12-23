@@ -14,12 +14,12 @@ export async function load(src) {
 }
 
 export function seasonFor(series, m) {
-  return m && m > 0 ? m : detectSeasons(series.y, series.unit).at(-1);
+  return m && m > 0 ? m : detectSeasons(series.y, series.unit, series.step).at(-1);
 }
 
 /** Default horizon: one base cycle (a day for hourly data, a week for daily data), else 12 steps. */
 export function defaultHorizon(series, m) {
-  const ss = detectSeasons(series.y, series.unit);
+  const ss = detectSeasons(series.y, series.unit, series.step);
   return ss[0] > 1 && m % ss[0] === 0 ? ss[0] : m > 1 ? m : 12;
 }
 

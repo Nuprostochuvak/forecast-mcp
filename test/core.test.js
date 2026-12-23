@@ -135,3 +135,17 @@ test('MCP: lists tools and runs a forecast on inline values', async () => {
   const bad = await handle({ jsonrpc: '2.0', id: 3, method: 'tools/call', params: { name: 'forecast', arguments: { values: [1, 2] } } });
   assert.equal(bad.result.isError, true);
 });
+
+test('stream detector: causal scores, alarms on a spike, quiet on normal data', async () => {
+  const { streamScores } = await import('../src/stream.js');
+  const y = hourly(24 * 20).y;
+  y[400] += 60;
+  const out = streamScores(y, { warmup: 24 * 7, season: 24 });
+  assert.equal(out[100].score, 0); // warm-up
+  assert.ok(out[400].alarm, 'spike raises an alarm');
+  const others = out.filter((o, i) => o.alarm && i !== 400).length;
+  assert.ok(others <= 2, `false alarms ${others}`);
+  // causal: changing the future does not change past scores
+  const y2 = [...y]; y2[450] += 500;
+  assert.deepEqual(streamScores(y2, { warmup: 24 * 7, season: 24 }).slice(0, 450).map((o) => o.score), out.slice(0, 450).map((o) => o.score));
+});
