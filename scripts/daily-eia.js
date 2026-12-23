@@ -84,6 +84,9 @@ export async function runRegion(region, now = Date.now(), fetchImpl = fetch) {
   // keep this forecast (one per issue hour)
   const file = join(STATE, `${region}.json`);
   const saved = readJson(file, []);
+  // a rerun in the same hour replaces that hour's forecast (keeps one per issue time, the latest model)
+  const same = saved.findIndex((s) => s.issued === issued && !s.score);
+  if (same >= 0) saved.splice(same, 1);
   if (!saved.some((s) => s.issued === issued)) {
     saved.push({ issued, model: result.forecast.model, points: fc.map((r, k) => ({ t: Date.parse(r.time), f: r.forecast, lo: r.lo95, hi: r.hi95,
       fb: +baseF[k].toFixed(1), ...(weather ? { fw: +weather.f[k].toFixed(1) } : {}) })) });
