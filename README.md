@@ -50,8 +50,13 @@ TEN), so an assistant can answer "what will Texas demand peak at tomorrow?" from
 
 `scripts/daily-eia.js` runs every day on a server: it forecasts the next 48 hours for each region,
 keeps every forecast, and once the actual demand arrives scores its first 24 hours, out of sample,
-next to EIA's own day-ahead forecast for the same hours. Output: `index.html`, an SVG chart and a
-markdown report per region.
+next to EIA's own day-ahead forecast for the same hours. Two models compete per region: one that
+sees only past demand, and `weather_regression` (`src/weather-model.js`): a year of hourly demand
+explained by an hour-of-week profile, heating and cooling degrees from hourly temperature (Open-Meteo,
+no key, weighted over the region's big cities) and U.S. holidays, fitted by ridge least squares with
+an AR(1) correction. Its coefficients read as "MW per degree of heating/cooling". The model with the
+lower day-ahead error over the last 14 days is published; both are scored live. Output:
+`index.html`, an SVG chart and a markdown report per region.
 
 ## Deploy on a server
 

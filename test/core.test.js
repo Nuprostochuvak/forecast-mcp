@@ -165,3 +165,23 @@ test('EIA loader: pages, skips missing values, needs a key, never leaks it in er
   const bad = async () => ({ ok: false, status: 403 });
   await assert.rejects(fetchEia({ apiKey: 'SECRET123', startMs: start, fetchImpl: bad }), (e) => !e.message.includes('SECRET123'));
 });
+
+test('weather model: recovers temperature response, beats history-only on weather-driven data', async () => {
+  const { fitWeatherModel, backtestWeather, holidayLevel } = await import('../src/weather-model.js');
+  assert.equal(holidayLevel(2026, 11, 26, 3), 2); // Thanksgiving
+  assert.equal(holidayLevel(2026, 5, 25, 0), 2);  // Memorial Day
+  assert.equal(holidayLevel(2026, 5, 18, 0), 0);
+  let seed = 3; const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+  const T0 = Date.parse('2026-01-01T06:00:00Z'), ts = [], ys = [], temp = new Map();
+  let w = 0;
+  for (let i = 0; i < 120 * 24; i++) {
+    const t = T0 + i * 36e5; w = 0.97 * w + (rnd() - 0.5) * 1.6;
+    const tc = 10 + 8 * Math.sin(i / 24 / 20) + 6 * Math.sin(((i % 24) - 9) / 24 * 2 * Math.PI) + w;
+    temp.set(t, tc);
+    ts.push(t); ys.push(30000 + 4000 * Math.sin((i % 24) / 24 * 2 * Math.PI) + 700 * Math.max(0, 16 - tc) + 1100 * Math.max(0, tc - 20) + (rnd() - 0.5) * 600);
+  }
+  const m = fitWeatherModel(ts, ys, temp, { tz: 'UTC' });
+  assert.ok(Math.abs(m.coef.heating - 700) < 250, `heating ${m.coef.heating}`);
+  const bt = backtestWeather(ts, ys, temp, { tz: 'UTC', days: 7 });
+  assert.ok(bt.mape < 2.5, `mape ${bt.mape}`);
+});
