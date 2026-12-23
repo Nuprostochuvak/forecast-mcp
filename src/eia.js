@@ -15,13 +15,15 @@ export async function fetchEia({ respondent = 'US48', type = 'D', startMs, endMs
   if (!/^[A-Z0-9]{2,6}$/.test(respondent) || !/^[A-Z]{1,3}$/.test(type)) throw new Error('bad respondent or type');
   const out = [];
   for (let offset = 0; ; offset += 5000) {
-    const q = new URLSearchParams({
-      api_key: apiKey, frequency: 'hourly', 'data[0]': 'value',
-      'facets[respondent][]': respondent, 'facets[type][]': type,
-      start: hourStr(startMs), end: hourStr(endMs),
-      'sort[0][column]': 'period', 'sort[0][direction]': 'asc', offset: String(offset), length: '5000',
-    });
-    const res = await fetchImpl(`${BASE}?${q}`, { headers: { accept: 'application/json' } });
+    // brackets stay literal, as in EIA's own examples (an encoded form is refused by some gateways)
+    const enc = (v) => encodeURIComponent(v);
+    const q = [
+      `api_key=${enc(apiKey)}`, 'frequency=hourly', 'data[0]=value',
+      `facets[respondent][]=${respondent}`, `facets[type][]=${type}`,
+      `start=${hourStr(startMs)}`, `end=${hourStr(endMs)}`,
+      'sort[0][column]=period', 'sort[0][direction]=asc', `offset=${offset}`, 'length=5000',
+    ].join('&');
+    const res = await fetchImpl(`${BASE}?${q}`, { headers: { accept: 'application/json', 'user-agent': 'forecast-mcp/0.2 (+https://github.com/Nuprostochuvak/forecast-mcp)' } });
     // never echo the URL: it carries the key
     if (!res.ok) {
       let why = '';
