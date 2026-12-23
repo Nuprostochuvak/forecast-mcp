@@ -1,0 +1,5 @@
+{
+  "description": "random walk plus AR(1) noise, no seasonality",
+  "season": 1,
+  "anomalies": []
+}

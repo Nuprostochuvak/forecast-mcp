@@ -1,0 +1,77 @@
+{
+  "description": "hourly service load, daily+weekly seasonality, trend 0.015/h, noise sd 4",
+  "season": 24,
+  "weekly_season": 168,
+  "anomalies": [
+    {
+      "index": 43,
+      "kind": "spike",
+      "length": 1
+    },
+    {
+      "index": 261,
+      "kind": "outage",
+      "length": 2
+    },
+    {
+      "index": 306,
+      "kind": "outage",
+      "length": 2
+    },
+    {
+      "index": 404,
+      "kind": "spike",
+      "length": 1
+    },
+    {
+      "index": 591,
+      "kind": "surge",
+      "length": 3
+    },
+    {
+      "index": 664,
+      "kind": "surge",
+      "length": 3
+    },
+    {
+      "index": 846,
+      "kind": "spike",
+      "length": 1
+    },
+    {
+      "index": 1041,
+      "kind": "outage",
+      "length": 4
+    },
+    {
+      "index": 1092,
+      "kind": "outage",
+      "length": 3
+    },
+    {
+      "index": 1147,
+      "kind": "spike",
+      "length": 1
+    },
+    {
+      "index": 1205,
+      "kind": "surge",
+      "length": 3
+    },
+    {
+      "index": 1331,
+      "kind": "outage",
+      "length": 3
+    },
+    {
+      "index": 1496,
+      "kind": "spike",
+      "length": 1
+    },
+    {
+      "index": 1587,
+      "kind": "surge",
+      "length": 3
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "name": "forecast-mcp",
+  "version": "0.1.0",
+  "description": "Forecasting and anomaly detection for time series, as a CLI and an MCP server so an LLM can act as your analytics assistant. Zero dependencies.",
+  "type": "module",
+  "bin": { "forecast": "bin/forecast.js", "forecast-mcp": "bin/forecast-mcp.js" },
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "data": "node scripts/make-data.js",
+    "eval": "node scripts/eval.js"
+  },
+  "engines": { "node": ">=18" },
+  "keywords": ["forecasting", "time-series", "anomaly-detection", "holt-winters", "mcp", "llm", "analytics", "clickhouse"],
+  "license": "MIT"
+}

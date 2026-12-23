@@ -1,0 +1,56 @@
+{
+  "description": "daily orders, weekly seasonality, trend 0.12/day, noise sd 6",
+  "season": 7,
+  "anomalies": [
+    {
+      "index": 95,
+      "kind": "spike",
+      "length": 1
+    },
+    {
+      "index": 166,
+      "kind": "outage",
+      "length": 3
+    },
+    {
+      "index": 237,
+      "kind": "spike",
+      "length": 1
+    },
+    {
+      "index": 351,
+      "kind": "spike",
+      "length": 1
+    },
+    {
+      "index": 404,
+      "kind": "outage",
+      "length": 3
+    },
+    {
+      "index": 453,
+      "kind": "outage",
+      "length": 3
+    },
+    {
+      "index": 516,
+      "kind": "spike",
+      "length": 1
+    },
+    {
+      "index": 565,
+      "kind": "spike",
+      "length": 1
+    },
+    {
+      "index": 631,
+      "kind": "outage",
+      "length": 3
+    },
+    {
+      "index": 661,
+      "kind": "outage",
+      "length": 4
+    }
+  ]
+}

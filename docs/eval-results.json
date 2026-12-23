@@ -1,0 +1,256 @@
+{
+  "forecasts": [
+    {
+      "dataset": "hourly_load",
+      "season": 168,
+      "horizon": 24,
+      "clean_before_fit": false,
+      "windows": 9,
+      "models_chosen": {
+        "seasonal_trend": 9
+      },
+      "mae": 4.617,
+      "baseline_mae": 7.968,
+      "improvement_pct": 42.1,
+      "mae_normal": 3.536,
+      "baseline_mae_normal": 6.929,
+      "improvement_normal_pct": 49,
+      "coverage80": 77.8,
+      "coverage95": 94.4,
+      "coverage80_normal": 79.2,
+      "coverage95_normal": 96.2,
+      "holdout_points": 216
+    },
+    {
+      "dataset": "hourly_load",
+      "season": 168,
+      "horizon": 24,
+      "clean_before_fit": true,
+      "windows": 9,
+      "models_chosen": {
+        "holt_winters": 8,
+        "seasonal_trend": 1
+      },
+      "mae": 4.737,
+      "baseline_mae": 7.968,
+      "improvement_pct": 40.6,
+      "mae_normal": 3.642,
+      "baseline_mae_normal": 6.929,
+      "improvement_normal_pct": 47.4,
+      "coverage80": 78.2,
+      "coverage95": 92.1,
+      "coverage80_normal": 79.7,
+      "coverage95_normal": 93.9,
+      "holdout_points": 216
+    },
+    {
+      "dataset": "daily_orders",
+      "season": 7,
+      "horizon": 7,
+      "clean_before_fit": false,
+      "windows": 29,
+      "models_chosen": {
+        "seasonal_trend": 29
+      },
+      "mae": 12.645,
+      "baseline_mae": 20.993,
+      "improvement_pct": 39.8,
+      "mae_normal": 5.279,
+      "baseline_mae_normal": 14.03,
+      "improvement_normal_pct": 62.4,
+      "coverage80": 83.7,
+      "coverage95": 94.1,
+      "coverage80_normal": 87.2,
+      "coverage95_normal": 97.4,
+      "holdout_points": 203
+    },
+    {
+      "dataset": "daily_orders",
+      "season": 7,
+      "horizon": 7,
+      "clean_before_fit": true,
+      "windows": 29,
+      "models_chosen": {
+        "seasonal_trend": 19,
+        "holt_winters": 10
+      },
+      "mae": 12.471,
+      "baseline_mae": 20.993,
+      "improvement_pct": 40.6,
+      "mae_normal": 5.106,
+      "baseline_mae_normal": 14.03,
+      "improvement_normal_pct": 63.6,
+      "coverage80": 77.3,
+      "coverage95": 90.1,
+      "coverage80_normal": 80.5,
+      "coverage95_normal": 93.8,
+      "holdout_points": 203
+    },
+    {
+      "dataset": "random_walk",
+      "season": 1,
+      "horizon": 12,
+      "clean_before_fit": false,
+      "windows": 17,
+      "models_chosen": {
+        "holt_damped": 16,
+        "naive": 1
+      },
+      "mae": 1.538,
+      "baseline_mae": 1.595,
+      "improvement_pct": 3.5,
+      "mae_normal": 1.538,
+      "baseline_mae_normal": 1.595,
+      "improvement_normal_pct": 3.5,
+      "coverage80": 72.5,
+      "coverage95": 89.7,
+      "coverage80_normal": 72.5,
+      "coverage95_normal": 89.7,
+      "holdout_points": 204
+    },
+    {
+      "dataset": "random_walk",
+      "season": 1,
+      "horizon": 12,
+      "clean_before_fit": true,
+      "windows": 17,
+      "models_chosen": {
+        "holt_damped": 16,
+        "naive": 1
+      },
+      "mae": 1.534,
+      "baseline_mae": 1.595,
+      "improvement_pct": 3.8,
+      "mae_normal": 1.534,
+      "baseline_mae_normal": 1.595,
+      "improvement_normal_pct": 3.8,
+      "coverage80": 73,
+      "coverage95": 89.7,
+      "coverage80_normal": 73,
+      "coverage95_normal": 89.7,
+      "holdout_points": 204
+    }
+  ],
+  "anomalies": [
+    {
+      "dataset": "hourly_load",
+      "threshold": 3,
+      "true_anomalies": 14,
+      "flagged_episodes": 26,
+      "recall": 1,
+      "precision": 0.538,
+      "false_alarms": 12,
+      "false_alarms_per_1000_points": 7.14
+    },
+    {
+      "dataset": "hourly_load",
+      "threshold": 3.5,
+      "true_anomalies": 14,
+      "flagged_episodes": 19,
+      "recall": 1,
+      "precision": 0.737,
+      "false_alarms": 5,
+      "false_alarms_per_1000_points": 2.98
+    },
+    {
+      "dataset": "hourly_load",
+      "threshold": 4,
+      "true_anomalies": 14,
+      "flagged_episodes": 15,
+      "recall": 1,
+      "precision": 0.933,
+      "false_alarms": 1,
+      "false_alarms_per_1000_points": 0.6
+    },
+    {
+      "dataset": "hourly_load",
+      "threshold": 5,
+      "true_anomalies": 14,
+      "flagged_episodes": 14,
+      "recall": 1,
+      "precision": 1,
+      "false_alarms": 0,
+      "false_alarms_per_1000_points": 0
+    },
+    {
+      "dataset": "daily_orders",
+      "threshold": 3,
+      "true_anomalies": 10,
+      "flagged_episodes": 11,
+      "recall": 1,
+      "precision": 0.909,
+      "false_alarms": 1,
+      "false_alarms_per_1000_points": 1.37
+    },
+    {
+      "dataset": "daily_orders",
+      "threshold": 3.5,
+      "true_anomalies": 10,
+      "flagged_episodes": 10,
+      "recall": 1,
+      "precision": 1,
+      "false_alarms": 0,
+      "false_alarms_per_1000_points": 0
+    },
+    {
+      "dataset": "daily_orders",
+      "threshold": 4,
+      "true_anomalies": 10,
+      "flagged_episodes": 10,
+      "recall": 1,
+      "precision": 1,
+      "false_alarms": 0,
+      "false_alarms_per_1000_points": 0
+    },
+    {
+      "dataset": "daily_orders",
+      "threshold": 5,
+      "true_anomalies": 10,
+      "flagged_episodes": 10,
+      "recall": 1,
+      "precision": 1,
+      "false_alarms": 0,
+      "false_alarms_per_1000_points": 0
+    },
+    {
+      "dataset": "random_walk",
+      "threshold": 3,
+      "true_anomalies": 0,
+      "flagged_episodes": 12,
+      "recall": null,
+      "precision": 0,
+      "false_alarms": 12,
+      "false_alarms_per_1000_points": 30
+    },
+    {
+      "dataset": "random_walk",
+      "threshold": 3.5,
+      "true_anomalies": 0,
+      "flagged_episodes": 8,
+      "recall": null,
+      "precision": 0,
+      "false_alarms": 8,
+      "false_alarms_per_1000_points": 20
+    },
+    {
+      "dataset": "random_walk",
+      "threshold": 4,
+      "true_anomalies": 0,
+      "flagged_episodes": 4,
+      "recall": null,
+      "precision": 0,
+      "false_alarms": 4,
+      "false_alarms_per_1000_points": 10
+    },
+    {
+      "dataset": "random_walk",
+      "threshold": 5,
+      "true_anomalies": 0,
+      "flagged_episodes": 0,
+      "recall": null,
+      "precision": null,
+      "false_alarms": 0,
+      "false_alarms_per_1000_points": 0
+    }
+  ]
+}
