@@ -17,6 +17,8 @@ const HELP = `forecast <file.csv | -> [options]
   --svg FILE       write an SVG chart
   --json           print the full result as JSON
   --clickhouse SQL read the series from ClickHouse (CLICKHOUSE_URL / _USER / _PASSWORD)
+  --eia REGION     live hourly U.S. electricity demand from the EIA API (EIA_API_KEY), e.g. US48, CAL, TEX
+  --days N         days of EIA history (default 60)
 `;
 
 const args = process.argv.slice(2);
@@ -32,12 +34,12 @@ try {
     if (args[i].startsWith('--')) { if (!BOOL.has(args[i])) i++; continue; }
     file = args[i];
   }
-  const src = opt('--clickhouse') ? { clickhouse_sql: opt('--clickhouse') }
+  const src = opt('--eia') ? { eia_region: opt('--eia').toUpperCase(), eia_days: num('--days') } : opt('--clickhouse') ? { clickhouse_sql: opt('--clickhouse') }
     : { csv: file === '-' || !file ? readFileSync(0, 'utf8') : readFileSync(file, 'utf8'), timeCol: opt('--time'), valueCol: opt('--value') };
   const series = await load(src);
   const result = analyze(series, { horizon: num('--horizon'), season: num('--season'), model: opt('--model') || 'auto', threshold: num('--threshold'), clean: flag('--clean') });
   if (opt('--svg')) writeFileSync(opt('--svg'), svgChart(series, result));
-  const md = markdown(publicView(result), { title: `Forecast: ${file || 'clickhouse'}` });
+  const md = markdown(publicView(result), { title: `Forecast: ${opt('--eia') ? 'EIA ' + opt('--eia').toUpperCase() + ' demand' : file || 'clickhouse'}` });
   if (opt('--md')) writeFileSync(opt('--md'), md);
   if (flag('--json')) process.stdout.write(JSON.stringify(publicView(result), null, 2) + '\n');
   else if (!opt('--md')) process.stdout.write(md);

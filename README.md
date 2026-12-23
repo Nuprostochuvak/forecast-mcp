@@ -36,6 +36,35 @@ Holdout data is never seen by model selection. The eval also shows the limits: o
 nothing beats "last value" by much (4%), the intervals run narrow (90% for a 95% band), and you
 want `--threshold 5` to avoid false alarms.
 
+
+## Live data: U.S. electricity demand (EIA)
+
+With a free [EIA API key](https://www.eia.gov/opendata/) in `EIA_API_KEY`:
+
+```bash
+node bin/forecast.js --eia CAL --days 60 --md cal.md --svg cal.svg   # California, hourly demand
+```
+
+The MCP tools accept `eia_region` too (US48, CAL, TEX, NY, FLA, MIDA, MIDW, NE, NW, SE, SW, CAR, CENT,
+TEN), so an assistant can answer "what will Texas demand peak at tomorrow?" from live data.
+
+`scripts/daily-eia.js` runs every day on a server: it forecasts the next 48 hours for each region,
+keeps every forecast, and once the actual demand arrives scores its first 24 hours, out of sample,
+next to EIA's own day-ahead forecast for the same hours. Output: `index.html`, an SVG chart and a
+markdown report per region.
+
+## Deploy on a server
+
+`deploy/install.sh` installs it on Debian/Ubuntu: a no-login system user, code owned by root,
+the key in a mode-640 file, a sandboxed systemd service (read-only system, no home directories, no
+new privileges, outbound network only) and a daily timer. It opens no ports. Claude Desktop can use
+the server's MCP tools over ssh (`ssh you@server forecast-mcp`).
+
+```bash
+curl -fsSLO https://raw.githubusercontent.com/Nuprostochuvak/forecast-mcp/main/deploy/install.sh
+less install.sh && sudo bash install.sh     # asks for the EIA key once, input hidden
+```
+
 ## CLI
 
 ```bash

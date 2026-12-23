@@ -1,0 +1,39 @@
+[Unit]
+Description=forecast-mcp: daily live forecast of U.S. electricity demand (EIA)
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+User=forecast
+Group=forecast
+WorkingDirectory=/opt/forecast-mcp
+EnvironmentFile=/etc/forecast-mcp.env
+Environment=FORECAST_OUT=/var/lib/forecast-mcp/out FORECAST_STATE=/var/lib/forecast-mcp/state
+StateDirectory=forecast-mcp
+StateDirectoryMode=0755
+ExecStart=@NODE@ scripts/daily-eia.js
+TimeoutStartSec=15min
+# sandbox: read-only system, no home dirs, no privilege gain, outbound HTTPS only
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+ProtectHostname=yes
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+RestrictNamespaces=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+SystemCallArchitectures=native
+CapabilityBoundingSet=
+AmbientCapabilities=
+UMask=0022
+MemoryMax=512M
+CPUQuota=80%

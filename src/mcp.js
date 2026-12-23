@@ -19,12 +19,14 @@ const SOURCE = {
   values: { type: 'array', items: { type: 'number' }, description: 'plain list of values, oldest first' },
   start: { type: 'string', description: 'with values: time of the first value (ISO)' },
   step_ms: { type: 'number', description: 'with values: milliseconds between values' },
+  eia_region: { type: 'string', description: 'U.S. grid region for live hourly electricity demand from the EIA API (US48, CAL, TEX, NY, FLA, MIDA, MIDW, NE, NW, SE, SW, CAR, CENT, TEN); key from EIA_API_KEY' },
+  eia_days: { type: 'number', description: 'days of EIA history to load (7-365, default 60)' },
   clickhouse_sql: { type: 'string', description: 'read-only SELECT returning (time, value); connection from CLICKHOUSE_URL / _USER / _PASSWORD' },
   time_column: { type: 'string' }, value_column: { type: 'string' },
   season: { type: 'number', description: 'season length in steps; omit to detect' },
 };
 
-const src = (a) => ({ path: a.path, csv: a.csv, values: a.values, start: a.start, stepMs: a.step_ms, clickhouse_sql: a.clickhouse_sql, timeCol: a.time_column, valueCol: a.value_column });
+const src = (a) => ({ path: a.path, csv: a.csv, values: a.values, start: a.start, stepMs: a.step_ms, clickhouse_sql: a.clickhouse_sql, eia_region: a.eia_region, eia_days: a.eia_days, timeCol: a.time_column, valueCol: a.value_column });
 
 export const TOOLS = [
   {

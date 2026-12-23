@@ -149,3 +149,19 @@ test('stream detector: causal scores, alarms on a spike, quiet on normal data', 
   const y2 = [...y]; y2[450] += 500;
   assert.deepEqual(streamScores(y2, { warmup: 24 * 7, season: 24 }).slice(0, 450).map((o) => o.score), out.slice(0, 450).map((o) => o.score));
 });
+
+test('EIA loader: pages, skips missing values, needs a key, never leaks it in errors', async () => {
+  const { fetchEia } = await import('../src/eia.js');
+  const start = Date.parse('2026-01-01T00:00:00Z');
+  const all = Array.from({ length: 6001 }, (_, i) => ({ period: new Date(start + i * 36e5).toISOString().slice(0, 13), value: i === 5 ? null : String(1000 + i) }));
+  const fake = async (url) => {
+    const off = Number(new URL(url).searchParams.get('offset'));
+    return { ok: true, json: async () => ({ response: { data: all.slice(off, off + 5000) } }) };
+  };
+  const rows = await fetchEia({ respondent: 'CAL', startMs: start, endMs: start + 6000 * 36e5, apiKey: 'k', fetchImpl: fake });
+  assert.equal(rows.length, 6000);
+  assert.equal(rows[0].t, start);
+  await assert.rejects(fetchEia({ apiKey: '', fetchImpl: fake }), /EIA_API_KEY/);
+  const bad = async () => ({ ok: false, status: 403 });
+  await assert.rejects(fetchEia({ apiKey: 'SECRET123', startMs: start, fetchImpl: bad }), (e) => !e.message.includes('SECRET123'));
+});

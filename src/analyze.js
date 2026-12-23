@@ -4,11 +4,16 @@ import { toSeries, detectSeasons, describe } from './series.js';
 import { forecast } from './backtest.js';
 import { detectAnomalies } from './anomaly.js';
 import { queryClickHouse } from './clickhouse.js';
+import { fetchEia } from './eia.js';
 import { round } from './stats.js';
 
-/** Load a series from { path | csv | values | rows | clickhouse_sql }. */
+/** Load a series from { path | csv | values | rows | clickhouse_sql | eia_region }. */
 export async function load(src) {
   if (src.path) return toSeries({ ...src, csv: readFileSync(src.path, 'utf8') });
+  if (src.eia_region) {
+    const days = Math.min(Math.max(Number(src.eia_days) || 60, 7), 365);
+    return toSeries({ rows: await fetchEia({ respondent: src.eia_region, type: src.eia_type || 'D', startMs: Date.now() - days * 864e5 }) });
+  }
   if (src.clickhouse_sql) return toSeries({ rows: await queryClickHouse(src.clickhouse_sql) });
   return toSeries(src);
 }
