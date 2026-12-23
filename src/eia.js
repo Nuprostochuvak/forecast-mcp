@@ -23,7 +23,12 @@ export async function fetchEia({ respondent = 'US48', type = 'D', startMs, endMs
     });
     const res = await fetchImpl(`${BASE}?${q}`, { headers: { accept: 'application/json' } });
     // never echo the URL: it carries the key
-    if (!res.ok) throw new Error(`EIA API ${res.status} for ${respondent}/${type}`);
+    if (!res.ok) {
+      let why = '';
+      try { const b = await res.json(); why = String(b?.error?.message || b?.error?.code || b?.error || b?.message || ''); } catch {}
+      why = why.split(apiKey).join('***').slice(0, 200);
+      throw new Error(`EIA API ${res.status} for ${respondent}/${type}${why ? `: ${why}` : ''}`);
+    }
     const body = await res.json();
     const data = body?.response?.data;
     if (!Array.isArray(data)) throw new Error(`EIA API: unexpected response for ${respondent}/${type}`);
