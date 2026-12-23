@@ -31,30 +31,39 @@ async function getJson(url, fetchImpl) {
 }
 
 /** Hourly temperature (deg C) for a region: Map(ms -> value), from startMs to `forecastDays` ahead. */
-export async function fetchRegionTemps(region, { startMs, forecastDays = 3, fetchImpl = fetch } = {}) {
+export async function fetchRegionTemps(region, opts = {}) {
+  return (await fetchRegionWeather(region, opts)).temp;
+}
+
+/** Hourly weather for a region: { temp: Map(ms -> deg C), rad: Map(ms -> W/m2 shortwave) }. */
+export async function fetchRegionWeather(region, { startMs, forecastDays = 3, fetchImpl = fetch } = {}) {
   const cities = REGION_CITIES[region];
   if (!cities) throw new Error(`no weather cities for region ${region}`);
   const lat = cities.map((c) => c[0]).join(','), lon = cities.map((c) => c[1]).join(',');
   const now = Date.now();
-  const perCity = cities.map(() => new Map());
+  const perCity = cities.map(() => new Map()), radCity = cities.map(() => new Map());
   const add = (body) => {
     const list = Array.isArray(body) ? body : [body];
     list.forEach((b, k) => b.hourly.time.forEach((t, i) => {
-      const v = b.hourly.temperature_2m[i];
-      if (v != null) perCity[k].set(Date.parse(`${t}:00Z`), v);
+      const ms = Date.parse(`${t}:00Z`), v = b.hourly.temperature_2m[i], r = b.hourly.shortwave_radiation?.[i];
+      if (v != null) perCity[k].set(ms, v);
+      if (r != null) radCity[k].set(ms, r);
     }));
   };
   // reanalysis lags ~5 days; the forecast API covers the last 7 days and the days ahead (overrides)
   const archEnd = now - 6 * 864e5;
   if (startMs < archEnd) {
-    add(await getJson(`${ARCHIVE}?latitude=${lat}&longitude=${lon}&start_date=${day(startMs)}&end_date=${day(archEnd)}&hourly=temperature_2m&timezone=UTC`, fetchImpl));
+    add(await getJson(`${ARCHIVE}?latitude=${lat}&longitude=${lon}&start_date=${day(startMs)}&end_date=${day(archEnd)}&hourly=temperature_2m,shortwave_radiation&timezone=UTC`, fetchImpl));
   }
-  add(await getJson(`${FORECAST}?latitude=${lat}&longitude=${lon}&hourly=temperature_2m&past_days=7&forecast_days=${forecastDays}&timezone=UTC`, fetchImpl));
-  const out = new Map();
-  for (const t of perCity[0].keys()) {
-    let s = 0, w = 0;
-    cities.forEach((c, k) => { const v = perCity[k].get(t); if (v != null) { s += c[2] * v; w += c[2]; } });
-    if (w > 0.5) out.set(t, s / w);
-  }
-  return out;
+  add(await getJson(`${FORECAST}?latitude=${lat}&longitude=${lon}&hourly=temperature_2m,shortwave_radiation&past_days=7&forecast_days=${forecastDays}&timezone=UTC`, fetchImpl));
+  const avg = (maps) => {
+    const out = new Map();
+    for (const t of maps[0].keys()) {
+      let s = 0, w = 0;
+      cities.forEach((c, k) => { const v = maps[k].get(t); if (v != null) { s += c[2] * v; w += c[2]; } });
+      if (w > 0.5) out.set(t, s / w);
+    }
+    return out;
+  };
+  return { temp: avg(perCity), rad: avg(radCity) };
 }

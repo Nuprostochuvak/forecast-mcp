@@ -16,7 +16,7 @@ import { toSeries } from '../src/series.js';
 import { analyze, publicView } from '../src/analyze.js';
 import { svgChart, markdown } from '../src/report.js';
 import { forecast } from '../src/backtest.js';
-import { fetchRegionTemps } from '../src/weather.js';
+import { fetchRegionWeather } from '../src/weather.js';
 import { fitWeatherModel, backtestWeather, REGION_TZ } from '../src/weather-model.js';
 
 const REGIONS = (process.env.FORECAST_EIA_REGIONS || 'US48,CAL,TEX,NY,FLA').split(',').map((s) => s.trim().toUpperCase()).filter(Boolean);
@@ -58,7 +58,10 @@ export async function runRegion(region, now = Date.now(), fetchImpl = fetch) {
   // weather model (skipped, not fatal, if the weather API is unavailable)
   let weather = null;
   try {
-    const temps = await fetchRegionTemps(region, { startMs: full.t[0] - 864e5, forecastDays: 3, fetchImpl });
+    const wx = await fetchRegionWeather(region, { startMs: full.t[0] - 864e5, forecastDays: 3, fetchImpl });
+    const temps = wx.temp;
+    // raw inputs for offline model work (FORECAST_DUMP=1): demand, EIA day-ahead not included
+    if (process.env.FORECAST_DUMP) writeAtomic(join(OUT, `data-${region}.json`), JSON.stringify({ region, t: full.t, y: full.y, wx: [...wx.temp.keys()].map((t) => [t, wx.temp.get(t), wx.rad.get(t) ?? null]) }));
     const tz = REGION_TZ[region];
     const bt = backtestWeather(full.t, full.y, temps, { tz, days: 14, h: 24 });
     const wm = fitWeatherModel(full.t, full.y, temps, { tz });
